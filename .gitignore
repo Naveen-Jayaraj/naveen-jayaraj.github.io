@@ -14,3 +14,6 @@ tmp/
 
 # Supabase Local Development (if applicable but not needed for static hosting)
 #.supabase/
+
+# Local build dependencies
+node_modules/

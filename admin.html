@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Portfolio settings</title>
+    <link rel="icon" href="assets/images/branding/logo.png" />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <link rel="stylesheet" href="assets/css/blog-content.css" />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    ></script>
+    <script defer src="assets/js/shared/cms.js"></script>
+    <script defer src="assets/js/shared/skills.js"></script>
+    <script defer src="assets/js/shared/blog-content.js"></script>
+    <script defer src="assets/js/admin.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Portfolio settings</h1>
+      <div class="actions">
+        <a href="index.html">View portfolio</a
+        ><button id="logout" hidden>Sign out</button>
+      </div>
+    </header>
+    <p id="status" role="status" aria-live="polite">Checking sign-in…</p>
+    <section id="login" hidden>
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label
+          >Email<input
+            name="email"
+            type="email"
+            value="admin@portfolio.local"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >Password<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+    </section>
+    <div id="settings" hidden>
+      <nav aria-label="Settings sections">
+        <button data-section="general" aria-current="page">General</button>
+        <button data-section="skills">Skills</button>
+        <button data-section="projects">Projects</button>
+        <button data-section="certifications">Certifications</button>
+        <button data-section="blog">Blog</button>
+      </nav>
+      <main>
+        <section id="general-panel">
+          <h2>General</h2>
+          <form id="general-form">
+            <label
+              >Name<input name="hero_name" required maxlength="100"
+            /></label>
+            <label>Role<input name="hero_tagline" maxlength="200" /></label>
+            <label>About<textarea name="about_text" rows="6"></textarea></label>
+            <label
+              >Contact email<input name="contact_email" type="email" required
+            /></label>
+            <label
+              >Profile image URL<input
+                name="profile_image_url"
+                type="url"
+                placeholder="https://…"
+            /></label>
+            <label
+              >Or upload a profile image<input
+                name="image_file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+            /></label>
+            <button class="primary" type="submit">Save settings</button>
+          </form>
+        </section>
+        <section id="skills-panel" hidden>
+          <h2>Skills</h2>
+          <p>
+            Edit the skills shown on your portfolio. Use Move up / Move down to
+            change their order, then save.
+          </p>
+          <form id="skills-form">
+            <div class="actions skills-save-bar">
+              <button id="add-skill" type="button" disabled>Add skill</button
+              ><button id="save-skills" class="primary" type="submit" disabled>
+                Save skills
+              </button>
+            </div>
+            <p id="skills-status" role="status"></p>
+            <div id="skills-editor-list"></div>
+          </form>
+        </section>
+        <section id="projects-panel" hidden>
+          <div class="section-heading">
+            <h2>Projects</h2>
+            <button data-add="projects" class="primary">Add project</button>
+          </div>
+          <p>
+            The first three visible projects appear as selector buttons on the
+            main page. The rest appear under “Show all projects.” Hidden
+            projects are excluded.
+          </p>
+          <div id="projects-list" class="item-list"></div>
+        </section>
+        <section id="certifications-panel" hidden>
+          <div class="section-heading">
+            <h2>Certifications</h2>
+            <button data-add="certifications" class="primary">
+              Add certification
+            </button>
+          </div>
+          <p>Visible certifications appear in this order.</p>
+          <div id="certifications-list" class="item-list"></div>
+        </section>
+        <section id="blog-panel" hidden>
+          <div class="section-heading">
+            <h2>Blog</h2>
+            <button data-add="blog" class="primary">Write post</button>
+          </div>
+          <p>
+            Published posts appear in the portfolio’s Writing section. Drafts
+            stay private.
+          </p>
+          <div id="blog-setup" hidden class="notice">
+            Blog storage needs a one-time setup. Run
+            <a href="supabase/migrations/20261214_portfolio_posts.sql" download
+              >this SQL file</a
+            >
+            in your Supabase SQL Editor, then
+            <button id="reload-blog">Reload blog</button>.
+          </div>
+          <div id="blog-list" class="item-list"></div>
+        </section>
+      </main>
+    </div>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="editor-form">
+        <h2 id="editor-title">Edit item</h2>
+        <input name="id" type="hidden" />
+        <label>Title<input name="title" required maxlength="200" /></label>
+        <label data-field="description"
+          >Description<textarea name="description" rows="5"></textarea>
+        </label>
+        <label data-field="live_url"
+          >App URL<input name="live_url" type="url" placeholder="https://…"
+        /></label>
+        <label data-field="repo_url"
+          >Source URL<input name="repo_url" type="url" placeholder="https://…"
+        /></label>
+        <label data-field="excerpt"
+          >Summary<textarea name="excerpt" rows="2" maxlength="500"></textarea>
+        </label>
+        <div id="blog-tools" hidden>
+          <div class="actions" aria-label="Post formatting">
+            <button type="button" id="blog-heading">Heading</button
+            ><button type="button" id="blog-bold">Bold</button
+            ><button type="button" data-insert="link">Add link</button
+            ><button type="button" data-insert="image">Add image</button>
+          </div>
+          <div id="blog-insert-panel" hidden>
+            <label
+              ><span id="blog-insert-label">Link text</span
+              ><input id="blog-insert-text" maxlength="300"
+            /></label>
+            <label
+              ><span id="blog-insert-url-label">Link URL</span
+              ><input id="blog-insert-url" type="url" placeholder="https://…"
+            /></label>
+            <div class="actions">
+              <button type="button" id="blog-insert-confirm">Insert link</button
+              ><button type="button" id="blog-insert-cancel">Cancel</button>
+            </div>
+            <div id="blog-upload-controls" hidden>
+              <label
+                >Or upload an image<input
+                  id="blog-image-file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp" /></label
+              ><button type="button" id="blog-image-upload">
+                Upload and insert
+              </button>
+            </div>
+          </div>
+        </div>
+        <label data-field="body"
+          >Post<textarea
+            name="body"
+            rows="14"
+            placeholder="Write your post here. Use the buttons above to add images and links."
+          ></textarea>
+          <small
+            >Blank lines separate paragraphs. Supports # headings, **bold**,
+            [links](https://…), and ![image description](https://…).</small
+          >
+        </label>
+        <label data-field="image_url"
+          >Image URL<input name="image_url" type="url" placeholder="https://…"
+        /></label>
+        <label data-field="image_file"
+          >Or upload an image<input
+            name="image_file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+        /></label>
+        <label class="check"
+          ><input name="is_visible" type="checkbox" /><span
+            id="visibility-label"
+            >Visible on portfolio</span
+          ></label
+        >
+        <details id="post-preview" hidden>
+          <summary>Preview post</summary>
+          <article id="preview-content" class="blog-content"></article>
+        </details>
+        <p id="editor-status" role="status"></p>
+        <div class="actions">
+          <button class="primary" type="submit">Save</button
+          ><button id="cancel-edit" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <noscript>JavaScript is required to edit portfolio content.</noscript>
+  </body>
+</html>

@@ -1,0 +1,269 @@
+:root {
+  color-scheme: light;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: #202124;
+  background: #f6f7f8;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px;
+}
+header,
+.section-heading,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header,
+.section-heading {
+  justify-content: space-between;
+}
+h1 {
+  font-size: 24px;
+  margin: 0;
+}
+h2 {
+  font-size: 20px;
+  margin: 0 0 20px;
+}
+p {
+  color: #53575e;
+}
+a {
+  color: #174ea6;
+  text-underline-offset: 3px;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button,
+header a {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #a4a8ad;
+  border-radius: 4px;
+  background: white;
+  color: #202124;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover {
+  background: #eef1f4;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.primary {
+  color: white;
+  background: #2157a5;
+  border-color: #2157a5;
+}
+button.danger {
+  color: #a51d20;
+  border-color: #b97577;
+}
+:focus-visible {
+  outline: 3px solid #3275d3;
+  outline-offset: 3px;
+}
+.skill-row {
+  padding: 16px 0;
+  border-bottom: 1px solid #d9dce1;
+  display: grid;
+  gap: 10px;
+}
+.skill-row label {
+  max-width: 460px;
+}
+.skill-row .actions {
+  gap: 8px;
+}
+.skills-save-bar { position: sticky; top: 0; z-index: 1; padding: 12px 0; background: #fff; border-bottom: 1px solid #d9dce1; }
+.skill-row small {
+  color: #53575e;
+}
+#status {
+  min-height: 24px;
+  margin: 20px 0;
+}
+.error {
+  color: #a51d20 !important;
+}
+#settings {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 28px;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: start;
+}
+nav button {
+  text-align: left;
+  border-color: transparent;
+  background: transparent;
+}
+nav button[aria-current] {
+  background: #e4ebf6;
+  color: #174ea6;
+  border-color: #b8c9e3;
+  font-weight: 600;
+}
+main,
+#login {
+  padding: 24px;
+  background: white;
+  border: 1px solid #d9dce1;
+  border-radius: 5px;
+}
+#login {
+  max-width: 420px;
+  margin: 40px auto;
+}
+form {
+  display: grid;
+  gap: 18px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-weight: 500;
+}
+input,
+textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #9da3ab;
+  border-radius: 3px;
+  background: white;
+  color: #202124;
+  min-width: 0;
+}
+input {
+  min-height: 42px;
+}
+textarea {
+  resize: vertical;
+}
+form > button {
+  justify-self: start;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.check input {
+  width: 18px;
+  min-height: 18px;
+}
+.section-heading h2 {
+  margin: 0;
+}
+.item-list {
+  margin-top: 24px;
+}
+.item {
+  padding: 18px 0;
+  border-top: 1px solid #d9dce1;
+}
+.item h3 {
+  font-size: 16px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.item p {
+  font-size: 13px;
+  margin: 5px 0 12px;
+}
+.item .actions {
+  gap: 8px;
+}
+.item button {
+  padding: 6px 12px;
+}
+dialog {
+  width: min(640px, calc(100% - 24px));
+  max-height: 90dvh;
+  padding: 26px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+}
+dialog::backdrop {
+  background: #0006;
+}
+dialog h2 {
+  margin: 0;
+}
+.notice {
+  padding: 14px;
+  background: #fff8e5;
+  border: 1px solid #d2b874;
+}
+#preview-content {
+  padding: 20px 0;
+}
+#blog-tools {
+  display: grid;
+  gap: 16px;
+}
+#blog-insert-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: #f6f7f8;
+  border: 1px solid #d9dce1;
+  border-radius: 4px;
+}
+#blog-upload-controls {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid #d9dce1;
+  padding-top: 16px;
+}
+label small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #53575e;
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  body {
+    padding: 16px;
+  }
+  #settings {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  nav button {
+    flex: 1;
+  }
+  main {
+    padding: 18px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+}
