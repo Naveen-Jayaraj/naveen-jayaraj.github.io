@@ -33,9 +33,11 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
       viewport: { width: 1200, height: 900 },
     });
     const errors = [],
-      writes = [];
+      writes = [],
+      texliveRequests = [];
     let failWrite = false,
       missingBlog = false,
+      missingResume = false,
       signedIn = false,
       sequence = 10;
     const user = {
@@ -104,6 +106,7 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
         },
       ],
       portfolio_posts: [],
+      portfolio_resumes: [],
       portfolio_terminal_commands: [],
     };
     db.portfolio_works.push({
@@ -112,6 +115,19 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
       description: "",
       is_visible: false,
       sort_order: -1,
+    });
+    await ctx.route("https://texlive.net/**", async (route) => {
+      const req = route.request();
+      texliveRequests.push({
+        url: req.url(),
+        method: req.method(),
+        body: req.postData() || "",
+      });
+      return route.fulfill({
+        status: 200,
+        contentType: "text/html; charset=utf-8",
+        body: "<!doctype html><html><body>Mock TeX Live PDF Viewer</body></html>",
+      });
     });
     await ctx.route(
       "https://ahocghrgdrwollilrzqe.supabase.co/**",
@@ -170,6 +186,14 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
             {
               code: "PGRST205",
               message: "Could not find the table public.portfolio_posts",
+            },
+            404,
+          );
+        if (table === "portfolio_resumes" && missingResume)
+          return reply(
+            {
+              code: "PGRST205",
+              message: "Could not find the table public.portfolio_resumes",
             },
             404,
           );
@@ -248,6 +272,7 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
     await page.locator("#login-form button").click();
     await page.waitForSelector("#projects-list .item", { state: "attached" });
     await page.locator('#general-form [name="hero_name"]').fill("Updated name");
+    assert.equal(await page.locator("#general-live-name").textContent(), "Updated name");
     await page.locator("#general-form button").click();
     await waitStatus("Settings saved.");
     assert.equal(db.portfolio_config[0].hero_name, "Updated name");
@@ -298,6 +323,33 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
       db.portfolio_config[0].skills_data.children[0].children[0].icon,
       "python",
     );
+    assert.deepEqual(
+      await page.locator("#skills-preview-strip .skill-preview-chip").allTextContents(),
+      ["Python 3", "Rust"],
+    );
+    await page.locator('[data-skill-vis="hidden"]').click();
+    assert.equal(await page.locator(".skill-row").count(), 1);
+    await page.locator('[data-skill-vis="all"]').click();
+    assert.equal(await page.locator(".skill-row").count(), 3);
+    await page.locator("#skill-quick-category").selectOption("AI & ML");
+    await page.locator("#skill-quick-input").fill("PyTorch, FastAPI");
+    await page.locator("#add-skill-quick").click();
+    assert.equal(await page.locator(".skill-row").count(), 5);
+    await page.locator("#skills-filter-cat").selectOption("AI & ML");
+    assert.equal(await page.locator(".skill-row").count(), 2);
+    await page.locator("#skills-search").fill("pyt");
+    assert.equal(await page.locator(".skill-row").count(), 1);
+    await page.locator("#skills-search").fill("");
+    await page.locator("#skills-filter-cat").selectOption("all");
+    await page.getByRole("button", { name: "Remove: PyTorch", exact: true }).click();
+    await page.getByRole("button", { name: "Remove: FastAPI", exact: true }).click();
+    await page.locator("#skill-quick-category").selectOption("");
+    await page.locator("#save-skills").click();
+    await page.waitForFunction(
+      () =>
+        document.getElementById("skills-status").textContent ===
+        "Skills saved.",
+    );
     await page.screenshot({
       path: path.join(out, "admin-skills.png"),
       fullPage: true,
@@ -313,6 +365,15 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
       path: path.join(out, "admin-desktop.png"),
       fullPage: true,
     });
+    assert.equal(await page.locator("#projects-list .item").count(), 6);
+    assert.equal(await page.locator("#projects-summary").textContent(), "5 visible · 1 hidden");
+    assert.equal(await page.locator("#projects-list .item-thumb").count(), 5);
+    await page.locator('[data-list-vis="projects:hidden"]').click();
+    assert.equal(await page.locator("#projects-list .item").count(), 1);
+    await page.locator('[data-list-vis="projects:all"]').click();
+    await page.locator("#projects-search").fill("Project 4");
+    assert.equal(await page.locator("#projects-list .item").count(), 1);
+    await page.locator("#projects-search").fill("");
     assert.equal(await page.locator("#projects-list .item").count(), 6);
     await row("projects", "Project 4")
       .getByRole("button", { name: "Move up:", exact: false })
@@ -431,11 +492,23 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
     await waitStatus("Deleted.");
     await openSection("blog");
     await page.locator('[data-add="blog"]').click();
+    assert(await page.locator("#editor").evaluate((el) => el.classList.contains("blog-studio")));
+    assert(await page.locator("#blog-live-pane").isVisible());
     const postText =
-      'First paragraph.\n\n<img src=x onerror="window.badBlog=true">\n\nFinal paragraph.';
+      'First paragraph with *italic*, ==highlight==, and ~~old~~.\n\n<img src=x onerror="window.badBlog=true">\n\nFinal paragraph.';
     await page.locator('#editor-form [name="title"]').fill("My first post");
     await page.locator('#editor-form [name="excerpt"]').fill("A summary.");
     await page.locator('#editor-form [name="body"]').fill(postText);
+    assert.equal(await page.locator("#blog-live-title").textContent(), "My first post");
+    assert.equal(await page.locator("#blog-live-body mark").textContent(), "highlight");
+    assert.equal(await page.locator("#blog-live-body em").textContent(), "italic");
+    assert.equal(await page.locator("#blog-live-body del").textContent(), "old");
+    await page.locator("#blog-callout-select").selectOption("TIP");
+    await page.locator('[data-blog-fmt="table"]').click();
+    await page.locator('[data-blog-fmt="codeblock"]').click();
+    assert.equal(await page.locator("#blog-live-body .blog-callout-tip").count(), 1);
+    assert.equal(await page.locator("#blog-live-body .blog-table").count(), 1);
+    assert.equal(await page.locator("#blog-live-body .blog-code-block").count(), 1);
     await page.locator("#post-preview summary").click();
     assert(
       (await page.locator("#preview-content").textContent()).includes("<img"),
@@ -564,6 +637,36 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
       strong: "Bold",
     });
     assert.equal(await publicPage.evaluate(() => !!window.badBlog), false);
+    const richBlog = await publicPage.evaluate(() => {
+      const node = document.createElement("div");
+      node.append(
+        window.portfolioBlog.render(
+          "> Quote line\n\n> [!WARNING]\n> Watch out\n\n1. One\n2. Two\n\n- [x] Done\n- [ ] Todo\n\n---\n\n| A | B |\n| :--- | ---: |\n| x | y |\n\n```js\nconsole.log(1)\n```",
+        ),
+      );
+      return {
+        quotes: node.querySelectorAll("blockquote.blog-quote").length,
+        warnings: node.querySelectorAll(".blog-callout-warning").length,
+        ordered: node.querySelectorAll("ol li").length,
+        tasks: node.querySelectorAll(".blog-task").length,
+        done: node.querySelectorAll(".blog-task.is-done").length,
+        hr: node.querySelectorAll("hr.blog-divider").length,
+        tables: node.querySelectorAll("table.blog-table td").length,
+        codeLang: node.querySelector(".blog-code-lang")?.textContent,
+        statsWords: window.portfolioBlog.stats("hello **world** today").words,
+      };
+    });
+    assert.deepEqual(richBlog, {
+      quotes: 1,
+      warnings: 1,
+      ordered: 2,
+      tasks: 2,
+      done: 1,
+      hr: 1,
+      tables: 2,
+      codeLang: "js",
+      statsWords: 3,
+    });
     assert.equal(hashnodeCalls, 0);
     await row("blog", "My first post")
       .getByRole("button", { name: "Edit:" })
@@ -613,6 +716,114 @@ const server = spawn(process.execPath, ["scripts/dev-server.cjs"], {
     await page.locator("#reload-blog").click();
     await waitStatus("Blog is ready.");
     assert(!(await page.locator('[data-add="blog"]').isDisabled()));
+    // Resume tab: Overleaf-style split IDE, two folders (Company specific & Role specific), TeX Live + offline preview
+    await page.setViewportSize({ width: 1200, height: 900 });
+    const navBefore = await page.locator("#settings > nav").boundingBox();
+    await openSection("resume");
+    const navAfter = await page.locator("#settings > nav").boundingBox();
+    assert.equal(Math.round(navBefore.width), Math.round(navAfter.width));
+    assert.equal(Math.round(navBefore.y), Math.round(navAfter.y));
+    assert(await page.locator('[data-folder="company"] h3').textContent() === "Company specific");
+    assert(await page.locator('[data-folder="role"] h3').textContent() === "Role specific");
+    await page.locator("#new-company-resume").click();
+    await page.locator('#resume-form [name="title"]').fill("Google — AI Engineer");
+    await page.locator('#resume-form [name="file_name"]').fill("google-ai");
+    // Default engine is Overleaf/TeX Live pdflatex submitting into #resume-pdf-frame
+    assert.equal(await page.locator("#resume-engine").inputValue(), "pdflatex");
+    assert(await page.locator("#resume-pdf-frame").isVisible());
+    await page.waitForFunction(
+      () => document.getElementById("resume-compile-log").textContent.includes("Compiled with pdflatex"),
+    );
+    assert(texliveRequests.length >= 1);
+    assert(texliveRequests[0].body.includes('name="engine"\r\n\r\npdflatex'));
+    assert(texliveRequests[0].body.includes('name="filename[]"\r\n\r\ndocument.tex'));
+    // Test folder collapse and big side-by-side split widths
+    await page.locator("#toggle-folders").click();
+    assert(await page.locator("#resume-workspace").evaluate((el) => el.classList.contains("folders-collapsed")));
+    const splitMetrics = await page.evaluate(() => {
+      const ed = document.querySelector(".resume-editor-pane").getBoundingClientRect();
+      const pv = document.querySelector(".resume-preview-pane").getBoundingClientRect();
+      return { edWidth: ed.width, pvWidth: pv.width, edHeight: ed.height, pvTop: pv.top, edTop: ed.top };
+    });
+    assert(splitMetrics.edWidth >= 450 && splitMetrics.pvWidth >= 450);
+    assert(splitMetrics.edHeight >= 500);
+    assert(Math.abs(splitMetrics.edTop - splitMetrics.pvTop) < 5);
+    await page.locator("#toggle-folders").click();
+    // Switch to offline preview engine to verify safe local LaTeX rendering
+    await page.locator("#resume-engine").selectOption("local");
+    const sampleTex = `\\documentclass{article}
+\\newcommand{\\roleBadge}[1]{\\textbf{#1}}
+\\begin{document}
+\\begin{center}
+  {\\LARGE \\textbf{Naveen Jayaraj}}
+\\end{center}
+\\section*{Experience}
+\\roleBadge{RedBus} \\hfill 2024 -- Present
+\\begin{itemize}
+  \\item Built YOLOv8 hazard detection
+\\end{itemize}
+\\href{https://example.com/demo}{Live Demo}
+\\href{javascript:alert(1)}{Blocked Link}
+<script>window.badTex=true</script>
+\\end{document}`;
+    await page.locator("#resume-tex-input").fill(sampleTex);
+    await page.locator("#run-tex").click();
+    const previewHtml = await page.locator("#resume-preview-sheet").innerHTML();
+    assert(previewHtml.includes("Naveen Jayaraj"));
+    assert(previewHtml.includes("RedBus"));
+    assert(previewHtml.includes("Built YOLOv8 hazard detection"));
+    assert.equal(await page.locator("#resume-preview-sheet a").count(), 1);
+    assert.equal(
+      await page.locator("#resume-preview-sheet a").getAttribute("href"),
+      "https://example.com/demo",
+    );
+    assert.equal(await page.locator("#resume-preview-sheet script").count(), 0);
+    assert.equal(await page.evaluate(() => !!window.badTex), false);
+    await page.locator("#save-resume").click();
+    await page.waitForFunction(
+      () => document.getElementById("resume-status").textContent === "Resume saved.",
+    );
+    assert.equal(db.portfolio_resumes.length, 1);
+    assert.equal(db.portfolio_resumes[0].folder, "company");
+    assert.equal(db.portfolio_resumes[0].file_name, "google-ai.tex");
+    assert.equal(await page.locator("#resume-count-company").textContent(), "1");
+    assert.equal(await page.locator("#resume-count-role").textContent(), "0");
+    await page.locator("#new-role-resume").click();
+    await page.locator('#resume-form [name="title"]').fill("ML Systems Engineer");
+    await page.locator("#save-resume").click();
+    await page.waitForFunction(
+      () => document.getElementById("resume-status").textContent === "Resume saved.",
+    );
+    assert.equal(await page.locator("#resume-count-company").textContent(), "1");
+    assert.equal(await page.locator("#resume-count-role").textContent(), "1");
+    assert(
+      (await page.locator("#resume-folder-company").textContent()).includes("google-ai.tex"),
+    );
+    assert(
+      (await page.locator("#resume-folder-role").textContent()).includes("new-role-resume.tex"),
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.setViewportSize({ width: 1200, height: 900 });
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator("#delete-resume").click();
+    await page.waitForFunction(
+      () => document.getElementById("resume-status").textContent === "Resume deleted.",
+    );
+    assert.equal(await page.locator("#resume-count-role").textContent(), "0");
+    missingResume = true;
+    await page.reload({ waitUntil: "networkidle" });
+    await openSection("resume");
+    assert(await page.locator("#resume-setup").isVisible());
+    assert(await page.locator("#new-company-resume").isDisabled());
+    missingResume = false;
+    await page.locator("#reload-resume").click();
+    await waitStatus("Resumes are ready.");
+    assert(!(await page.locator("#new-company-resume").isDisabled()));
     await page.locator("#logout").click();
     await page.waitForSelector("#login", { state: "visible" });
     await page.reload({ waitUntil: "networkidle" });

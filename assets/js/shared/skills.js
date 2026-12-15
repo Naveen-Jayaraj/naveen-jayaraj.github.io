@@ -10,18 +10,30 @@
     "Flask",
     "Git",
   ].map((name) => ({ name, is_visible: true }));
+  const categories = [
+    "Languages",
+    "AI & ML",
+    "Frameworks",
+    "Data & Cloud",
+    "Tools",
+  ];
   const parse = (value) =>
     typeof value === "string" ? JSON.parse(value) : value;
   function read(value) {
     const source = parse(value);
     if (source == null) return defaults.map((item) => ({ ...item }));
-    const normalize = (item) =>
-      typeof item === "string"
-        ? { name: item.trim(), is_visible: true }
-        : {
-            name: String(item.name ?? item.id ?? "").trim(),
-            is_visible: item.is_visible !== false,
-          };
+    const normalize = (item) => {
+      if (typeof item === "string") {
+        return { name: item.trim(), is_visible: true };
+      }
+      const normalized = {
+        name: String(item.name ?? item.id ?? "").trim(),
+        is_visible: item.is_visible !== false,
+      };
+      const cat = String(item.category || "").trim();
+      if (cat) normalized.category = cat;
+      return normalized;
+    };
     if (Array.isArray(source))
       return source.map(normalize).filter((item) => item.name);
     if (Object.hasOwn(source, "portfolio_skills")) {
@@ -52,15 +64,21 @@
     // Retain legacy tree metadata so the old content is not destroyed.
     return {
       ...(original && !Array.isArray(original) ? original : {}),
-      portfolio_skills: items.map(({ name, is_visible }) => ({
-        name: name.trim(),
-        is_visible,
-      })),
+      portfolio_skills: items.map(({ name, is_visible, category }) => {
+        const entry = {
+          name: name.trim(),
+          is_visible,
+        };
+        const cat = String(category || "").trim();
+        if (cat) entry.category = cat;
+        return entry;
+      }),
     };
   }
   window.portfolioSkills = {
     read,
     encode,
+    categories,
     current: defaults.map((item) => ({ ...item })),
   };
 })();

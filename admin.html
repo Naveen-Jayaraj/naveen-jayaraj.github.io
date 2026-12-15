@@ -15,6 +15,7 @@
     <script defer src="assets/js/shared/cms.js"></script>
     <script defer src="assets/js/shared/skills.js"></script>
     <script defer src="assets/js/shared/blog-content.js"></script>
+    <script defer src="assets/js/shared/latex-resume.js"></script>
     <script defer src="assets/js/admin.js"></script>
   </head>
   <body>
@@ -54,82 +55,214 @@
         <button data-section="projects">Projects</button>
         <button data-section="certifications">Certifications</button>
         <button data-section="blog">Blog</button>
+        <button data-section="resume">Resumes</button>
       </nav>
       <main>
         <section id="general-panel">
-          <h2>General</h2>
-          <form id="general-form">
-            <label
-              >Name<input name="hero_name" required maxlength="100"
-            /></label>
-            <label>Role<input name="hero_tagline" maxlength="200" /></label>
-            <label>About<textarea name="about_text" rows="6"></textarea></label>
-            <label
-              >Contact email<input name="contact_email" type="email" required
-            /></label>
-            <label
-              >Profile image URL<input
-                name="profile_image_url"
-                type="url"
-                placeholder="https://…"
-            /></label>
-            <label
-              >Or upload a profile image<input
-                name="image_file"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-            /></label>
-            <button class="primary" type="submit">Save settings</button>
-          </form>
+          <div class="section-heading">
+            <h2>General</h2>
+            <span class="section-pill">Profile &amp; Hero</span>
+          </div>
+          <p>Update your name, role headline, bio, contact email, and avatar shown on the portfolio.</p>
+          <div class="general-workspace">
+            <form id="general-form">
+              <label
+                >Name<input name="hero_name" required maxlength="100"
+              /></label>
+              <label>Role<input name="hero_tagline" maxlength="200" /></label>
+              <label
+                >About<textarea name="about_text" rows="6"></textarea
+              ></label>
+              <label
+                >Contact email<input name="contact_email" type="email" required
+              /></label>
+              <label
+                >Profile image URL<input
+                  name="profile_image_url"
+                  type="url"
+                  placeholder="https://…"
+              /></label>
+              <label
+                >Or upload a profile image<input
+                  name="image_file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+              /></label>
+              <button class="primary" type="submit">Save settings</button>
+            </form>
+            <aside class="general-live-pane" aria-label="Live hero preview">
+              <div class="general-live-bar">
+                <strong>Portfolio hero preview</strong>
+                <span id="general-live-chars" class="section-pill">Live</span>
+              </div>
+              <div class="general-live-card">
+                <div class="general-live-avatar-wrap">
+                  <img id="general-live-avatar" src="" alt="Profile preview" hidden />
+                  <span id="general-live-initials" class="general-live-initials">NJ</span>
+                </div>
+                <h3 id="general-live-name">Naveen Jayaraj</h3>
+                <p id="general-live-role" class="general-live-role"></p>
+                <p id="general-live-about" class="general-live-about"></p>
+                <span id="general-live-email" class="general-live-email"></span>
+              </div>
+            </aside>
+          </div>
         </section>
         <section id="skills-panel" hidden>
-          <h2>Skills</h2>
+          <div class="section-heading">
+            <h2>Skills</h2>
+            <span id="skills-summary" class="skills-summary">0 skills</span>
+          </div>
           <p>
-            Edit the skills shown on your portfolio. Use Move up / Move down to
-            change their order, then save.
+            Quick-add skills (comma-separated supported), group by category,
+            drag cards or use arrows to reorder, then save.
           </p>
           <form id="skills-form">
-            <div class="actions skills-save-bar">
-              <button id="add-skill" type="button" disabled>Add skill</button
-              ><button id="save-skills" class="primary" type="submit" disabled>
-                Save skills
-              </button>
+            <div class="skills-save-bar">
+              <div class="skills-quick-add">
+                <input
+                  id="skill-quick-input"
+                  type="text"
+                  maxlength="400"
+                  placeholder="Add skills (e.g. PyTorch, FastAPI, Docker)…"
+                  aria-label="Quick add skills"
+                />
+                <select id="skill-quick-category" aria-label="Category for new skills">
+                  <option value="">Uncategorized</option>
+                  <option value="Languages">Languages</option>
+                  <option value="AI &amp; ML">AI &amp; ML</option>
+                  <option value="Frameworks">Frameworks</option>
+                  <option value="Data &amp; Cloud">Data &amp; Cloud</option>
+                  <option value="Tools">Tools</option>
+                </select>
+                <button id="add-skill-quick" type="button" disabled>
+                  Quick add
+                </button>
+                <button id="add-skill" type="button" disabled>
+                  Add blank
+                </button>
+              </div>
+              <div class="actions">
+                <button id="sort-skills" type="button" disabled>
+                  Sort A–Z
+                </button>
+                <button id="show-all-skills" type="button" disabled>
+                  Show all
+                </button>
+                <button id="save-skills" class="primary" type="submit" disabled>
+                  Save skills
+                </button>
+              </div>
+            </div>
+            <div class="skills-filter-bar">
+              <input
+                id="skills-search"
+                type="search"
+                placeholder="Filter skills…"
+                aria-label="Filter skills"
+              />
+              <div class="skills-vis-tabs" role="group" aria-label="Filter by visibility">
+                <button type="button" data-skill-vis="all" aria-pressed="true">All</button>
+                <button type="button" data-skill-vis="visible" aria-pressed="false">Visible</button>
+                <button type="button" data-skill-vis="hidden" aria-pressed="false">Hidden</button>
+              </div>
+              <select id="skills-filter-cat" aria-label="Filter by category">
+                <option value="all">All categories</option>
+                <option value="">Uncategorized</option>
+                <option value="Languages">Languages</option>
+                <option value="AI &amp; ML">AI &amp; ML</option>
+                <option value="Frameworks">Frameworks</option>
+                <option value="Data &amp; Cloud">Data &amp; Cloud</option>
+                <option value="Tools">Tools</option>
+              </select>
+            </div>
+            <div class="skills-preview-box">
+              <span class="skills-preview-label">Portfolio preview</span>
+              <div id="skills-preview-strip" class="skills-preview-strip"></div>
             </div>
             <p id="skills-status" role="status"></p>
-            <div id="skills-editor-list"></div>
+            <div id="skills-editor-list" class="skills-grid"></div>
           </form>
         </section>
         <section id="projects-panel" hidden>
           <div class="section-heading">
-            <h2>Projects</h2>
+            <div class="actions">
+              <h2>Projects</h2>
+              <span id="projects-summary" class="section-pill">0 projects</span>
+            </div>
             <button data-add="projects" class="primary">Add project</button>
           </div>
           <p>
             The first three visible projects appear as selector buttons on the
-            main page. The rest appear under “Show all projects.” Hidden
-            projects are excluded.
+            main page. The rest appear under “Show all projects.” Drag cards or
+            use arrows to reorder.
           </p>
-          <div id="projects-list" class="item-list"></div>
+          <div class="panel-filter-bar">
+            <input
+              id="projects-search"
+              type="search"
+              placeholder="Filter projects…"
+              aria-label="Filter projects"
+            />
+            <div class="skills-vis-tabs" role="group" aria-label="Filter projects by visibility">
+              <button type="button" data-list-vis="projects:all" aria-pressed="true">All</button>
+              <button type="button" data-list-vis="projects:visible" aria-pressed="false">Visible</button>
+              <button type="button" data-list-vis="projects:hidden" aria-pressed="false">Hidden</button>
+            </div>
+          </div>
+          <div id="projects-list" class="item-list item-grid projects-grid"></div>
         </section>
         <section id="certifications-panel" hidden>
           <div class="section-heading">
-            <h2>Certifications</h2>
+            <div class="actions">
+              <h2>Certifications</h2>
+              <span id="certifications-summary" class="section-pill">0 certifications</span>
+            </div>
             <button data-add="certifications" class="primary">
               Add certification
             </button>
           </div>
-          <p>Visible certifications appear in this order.</p>
-          <div id="certifications-list" class="item-list"></div>
+          <p>Visible certifications appear in this order. Drag cards or use arrows to reorder.</p>
+          <div class="panel-filter-bar">
+            <input
+              id="certifications-search"
+              type="search"
+              placeholder="Filter certifications…"
+              aria-label="Filter certifications"
+            />
+            <div class="skills-vis-tabs" role="group" aria-label="Filter certifications by visibility">
+              <button type="button" data-list-vis="certifications:all" aria-pressed="true">All</button>
+              <button type="button" data-list-vis="certifications:visible" aria-pressed="false">Visible</button>
+              <button type="button" data-list-vis="certifications:hidden" aria-pressed="false">Hidden</button>
+            </div>
+          </div>
+          <div id="certifications-list" class="item-list item-grid certs-grid"></div>
         </section>
         <section id="blog-panel" hidden>
           <div class="section-heading">
-            <h2>Blog</h2>
+            <div class="actions">
+              <h2>Blog</h2>
+              <span id="blog-summary" class="section-pill">0 posts</span>
+            </div>
             <button data-add="blog" class="primary">Write post</button>
           </div>
           <p>
             Published posts appear in the portfolio’s Writing section. Drafts
-            stay private.
+            stay private. Drag cards or use arrows to reorder.
           </p>
+          <div class="panel-filter-bar">
+            <input
+              id="blog-search"
+              type="search"
+              placeholder="Filter posts…"
+              aria-label="Filter posts"
+            />
+            <div class="skills-vis-tabs" role="group" aria-label="Filter posts by status">
+              <button type="button" data-list-vis="blog:all" aria-pressed="true">All</button>
+              <button type="button" data-list-vis="blog:visible" aria-pressed="false">Published</button>
+              <button type="button" data-list-vis="blog:hidden" aria-pressed="false">Drafts</button>
+            </div>
+          </div>
           <div id="blog-setup" hidden class="notice">
             Blog storage needs a one-time setup. Run
             <a href="supabase/migrations/20261214_portfolio_posts.sql" download
@@ -138,93 +271,298 @@
             in your Supabase SQL Editor, then
             <button id="reload-blog">Reload blog</button>.
           </div>
-          <div id="blog-list" class="item-list"></div>
+          <div id="blog-list" class="item-list item-grid blog-grid"></div>
+        </section>
+        <section id="resume-panel" hidden>
+          <div class="section-heading resume-top-heading">
+            <div class="actions">
+              <button
+                type="button"
+                id="toggle-folders"
+                aria-expanded="true"
+                title="Show or hide resume folders"
+              >
+                Folders
+              </button>
+              <h2>Resumes</h2>
+            </div>
+            <div class="actions">
+              <button type="button" id="new-company-resume" data-new-resume="company" class="primary">
+                + Company resume
+              </button>
+              <button type="button" id="new-role-resume" data-new-resume="role">
+                + Role resume
+              </button>
+              <label class="file-button" for="import-tex-file">
+                Import .tex
+                <input id="import-tex-file" type="file" accept=".tex,text/plain" hidden />
+              </label>
+            </div>
+          </div>
+          <div id="resume-setup" hidden class="notice">
+            Resume storage needs a one-time setup. Run
+            <a href="supabase/migrations/20261215_portfolio_resumes.sql" download
+              >this SQL file</a
+            >
+            in your Supabase SQL Editor, then
+            <button type="button" id="reload-resume">Reload resumes</button>.
+          </div>
+          <div id="resume-workspace" class="resume-workspace">
+            <aside id="resume-sidebar" class="resume-sidebar" aria-label="Resume folders">
+              <div class="resume-folder" data-folder="company">
+                <div class="resume-folder-header">
+                  <h3>Company specific</h3>
+                  <span id="resume-count-company" class="resume-count">0</span>
+                </div>
+                <div id="resume-folder-company" class="resume-folder-list"></div>
+              </div>
+              <div class="resume-folder" data-folder="role">
+                <div class="resume-folder-header">
+                  <h3>Role specific</h3>
+                  <span id="resume-count-role" class="resume-count">0</span>
+                </div>
+                <div id="resume-folder-role" class="resume-folder-list"></div>
+              </div>
+            </aside>
+            <div class="resume-main">
+              <p id="resume-empty" class="resume-empty">
+                Select a resume from <strong>Company specific</strong> or
+                <strong>Role specific</strong>, or create a new <code>.tex</code> resume.
+              </p>
+              <div id="resume-editor-wrap" hidden>
+                <form id="resume-form">
+                  <input name="id" type="hidden" />
+                  <div class="resume-meta-bar">
+                    <label class="resume-meta-field">
+                      <span>Name</span>
+                      <input name="title" required maxlength="140" placeholder="e.g. Google — AI Engineer" />
+                    </label>
+                    <label class="resume-meta-field">
+                      <span>Folder</span>
+                      <select name="folder">
+                        <option value="company">Company specific</option>
+                        <option value="role">Role specific</option>
+                      </select>
+                    </label>
+                    <label class="resume-meta-field">
+                      <span>.tex file</span>
+                      <input name="file_name" required maxlength="120" placeholder="resume.tex" />
+                    </label>
+                    <div class="actions resume-file-actions">
+                      <button type="submit" id="save-resume" class="primary">Save</button>
+                      <button type="button" id="download-tex">Download .tex</button>
+                      <button type="button" id="delete-resume" class="danger">Delete</button>
+                    </div>
+                  </div>
+                  <p id="resume-status" role="status"></p>
+                  <div class="resume-ide-bar">
+                    <div class="resume-ide-left">
+                      <button type="button" class="ide-fmt-btn" data-tex-fmt="bold" title="Bold (\textbf{})"><strong>B</strong></button>
+                      <button type="button" class="ide-fmt-btn" data-tex-fmt="italic" title="Italic (\textit{})"><em>I</em></button>
+                      <button type="button" class="ide-fmt-btn" data-tex-fmt="section" title="Section (\section*{})">§</button>
+                      <button type="button" class="ide-fmt-btn" data-tex-fmt="link" title="Hyperlink (\href{}{})">Link</button>
+                      <button type="button" class="ide-fmt-btn" data-tex-fmt="item" title="Bullet (\item)">• Item</button>
+                      <code id="resume-active-path" class="resume-active-path">company-specific/resume.tex</code>
+                    </div>
+                    <div class="resume-ide-right">
+                      <label class="resume-engine-wrap" for="resume-engine">
+                        <span>Engine</span>
+                        <select id="resume-engine" aria-label="LaTeX compiler engine">
+                          <option value="pdflatex" selected>pdflatex (Overleaf / TeX Live)</option>
+                          <option value="xelatex">xelatex (TeX Live)</option>
+                          <option value="lualatex">lualatex (TeX Live)</option>
+                          <option value="local">Offline preview</option>
+                        </select>
+                      </label>
+                      <button type="button" id="run-tex" class="compile-btn">Recompile</button>
+                      <button type="button" id="print-resume" title="Print offline preview as PDF" hidden>Print / PDF</button>
+                      <span id="resume-compile-log" class="resume-compile-log">Click Recompile</span>
+                    </div>
+                  </div>
+                  <div id="resume-split" class="resume-split">
+                    <div class="resume-editor-pane">
+                      <div id="resume-line-numbers" class="resume-line-numbers" aria-hidden="true">1</div>
+                      <textarea
+                        id="resume-tex-input"
+                        name="tex_source"
+                        spellcheck="false"
+                        aria-label="LaTeX source code"
+                        placeholder="\documentclass{article}..."
+                      ></textarea>
+                    </div>
+                    <div id="resume-resizer" class="resume-resizer" role="separator" aria-orientation="vertical" title="Drag to resize editor and PDF"></div>
+                    <div class="resume-preview-pane">
+                      <iframe
+                        id="resume-pdf-frame"
+                        name="resume-pdf-frame"
+                        title="Compiled LaTeX PDF"
+                      ></iframe>
+                      <div id="resume-preview-scroll" class="resume-preview-scroll" hidden>
+                        <article id="resume-preview-sheet" class="latex-sheet" aria-live="polite">
+                          <p class="tex-placeholder">Click <strong>Recompile</strong> to display this resume.</p>
+                        </article>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+                <form
+                  id="texlive-compile-form"
+                  action="https://texlive.net/cgi-bin/latexcgi"
+                  method="POST"
+                  target="resume-pdf-frame"
+                  enctype="multipart/form-data"
+                  hidden
+                >
+                  <input type="hidden" name="engine" id="texlive-engine-field" value="pdflatex" />
+                  <input type="hidden" name="return" value="pdfjs" />
+                  <input type="hidden" name="filename[]" value="document.tex" />
+                  <textarea name="filecontents[]" id="texlive-source-field"></textarea>
+                </form>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
     <dialog id="editor" aria-labelledby="editor-title">
       <form id="editor-form">
-        <h2 id="editor-title">Edit item</h2>
-        <input name="id" type="hidden" />
-        <label>Title<input name="title" required maxlength="200" /></label>
-        <label data-field="description"
-          >Description<textarea name="description" rows="5"></textarea>
-        </label>
-        <label data-field="live_url"
-          >App URL<input name="live_url" type="url" placeholder="https://…"
-        /></label>
-        <label data-field="repo_url"
-          >Source URL<input name="repo_url" type="url" placeholder="https://…"
-        /></label>
-        <label data-field="excerpt"
-          >Summary<textarea name="excerpt" rows="2" maxlength="500"></textarea>
-        </label>
-        <div id="blog-tools" hidden>
-          <div class="actions" aria-label="Post formatting">
-            <button type="button" id="blog-heading">Heading</button
-            ><button type="button" id="blog-bold">Bold</button
-            ><button type="button" data-insert="link">Add link</button
-            ><button type="button" data-insert="image">Add image</button>
-          </div>
-          <div id="blog-insert-panel" hidden>
-            <label
-              ><span id="blog-insert-label">Link text</span
-              ><input id="blog-insert-text" maxlength="300"
-            /></label>
-            <label
-              ><span id="blog-insert-url-label">Link URL</span
-              ><input id="blog-insert-url" type="url" placeholder="https://…"
-            /></label>
-            <div class="actions">
-              <button type="button" id="blog-insert-confirm">Insert link</button
-              ><button type="button" id="blog-insert-cancel">Cancel</button>
-            </div>
-            <div id="blog-upload-controls" hidden>
-              <label
-                >Or upload an image<input
-                  id="blog-image-file"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp" /></label
-              ><button type="button" id="blog-image-upload">
-                Upload and insert
-              </button>
-            </div>
+        <div class="editor-header">
+          <h2 id="editor-title">Edit item</h2>
+          <div class="actions">
+            <span id="blog-stats" class="blog-stats" hidden>0 words · 0 min read</span>
+            <button class="primary" type="submit">Save</button>
+            <button id="cancel-edit" type="button">Cancel</button>
           </div>
         </div>
-        <label data-field="body"
-          >Post<textarea
-            name="body"
-            rows="14"
-            placeholder="Write your post here. Use the buttons above to add images and links."
-          ></textarea>
-          <small
-            >Blank lines separate paragraphs. Supports # headings, **bold**,
-            [links](https://…), and ![image description](https://…).</small
-          >
-        </label>
-        <label data-field="image_url"
-          >Image URL<input name="image_url" type="url" placeholder="https://…"
-        /></label>
-        <label data-field="image_file"
-          >Or upload an image<input
-            name="image_file"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-        /></label>
-        <label class="check"
-          ><input name="is_visible" type="checkbox" /><span
-            id="visibility-label"
-            >Visible on portfolio</span
-          ></label
-        >
-        <details id="post-preview" hidden>
-          <summary>Preview post</summary>
-          <article id="preview-content" class="blog-content"></article>
-        </details>
-        <p id="editor-status" role="status"></p>
-        <div class="actions">
-          <button class="primary" type="submit">Save</button
-          ><button id="cancel-edit" type="button">Cancel</button>
+        <div class="editor-workspace">
+          <div class="editor-main">
+            <input name="id" type="hidden" />
+            <label>Title<input name="title" required maxlength="200" /></label>
+            <label data-field="description"
+              >Description<textarea name="description" rows="5"></textarea>
+            </label>
+            <label data-field="live_url"
+              >App URL<input name="live_url" type="url" placeholder="https://…"
+            /></label>
+            <label data-field="repo_url"
+              >Source URL<input name="repo_url" type="url" placeholder="https://…"
+            /></label>
+            <label data-field="excerpt"
+              >Summary<textarea name="excerpt" rows="2" maxlength="500" placeholder="Short hook shown on the blog card and below the title…"></textarea>
+            </label>
+            <div id="blog-tools" hidden>
+              <div class="blog-toolbar" aria-label="Post formatting">
+                <div class="blog-tool-group">
+                  <button type="button" data-blog-fmt="h1" title="Large heading (# )">H1</button>
+                  <button type="button" id="blog-heading" title="Section heading (## )">H2</button>
+                  <button type="button" data-blog-fmt="h3" title="Subsection heading (### )">H3</button>
+                </div>
+                <div class="blog-tool-group">
+                  <button type="button" id="blog-bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+                  <button type="button" data-blog-fmt="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+                  <button type="button" data-blog-fmt="strike" title="Strikethrough"><s>S</s></button>
+                  <button type="button" data-blog-fmt="highlight" title="Highlight (==text==)">Mark</button>
+                  <button type="button" data-blog-fmt="code" title="Inline code">`Code`</button>
+                </div>
+                <div class="blog-tool-group">
+                  <button type="button" data-blog-fmt="quote" title="Blockquote">Quote</button>
+                  <select id="blog-callout-select" aria-label="Insert callout box" title="Insert callout box">
+                    <option value="">Callout ▾</option>
+                    <option value="NOTE">Note box</option>
+                    <option value="TIP">Tip box</option>
+                    <option value="IMPORTANT">Important box</option>
+                    <option value="WARNING">Warning box</option>
+                    <option value="CAUTION">Caution box</option>
+                  </select>
+                  <button type="button" data-blog-fmt="ul" title="Bullet list">• List</button>
+                  <button type="button" data-blog-fmt="ol" title="Numbered list">1. List</button>
+                  <button type="button" data-blog-fmt="task" title="Checklist">☑ Task</button>
+                  <button type="button" data-blog-fmt="codeblock" title="Code block">{ } Block</button>
+                  <button type="button" data-blog-fmt="table" title="Markdown table">Table</button>
+                  <button type="button" data-blog-fmt="hr" title="Divider line">―</button>
+                </div>
+                <div class="blog-tool-group">
+                  <button type="button" data-insert="link">Link</button>
+                  <button type="button" data-insert="image">Image</button>
+                  <select id="blog-template-select" aria-label="Insert starter template" title="Insert post template">
+                    <option value="">Templates ▾</option>
+                    <option value="deepdive">Technical deep-dive</option>
+                    <option value="casestudy">Project case study</option>
+                    <option value="changelog">Quick update</option>
+                  </select>
+                </div>
+              </div>
+              <div id="blog-insert-panel" hidden>
+                <label
+                  ><span id="blog-insert-label">Link text</span
+                  ><input id="blog-insert-text" maxlength="300"
+                /></label>
+                <label
+                  ><span id="blog-insert-url-label">Link URL</span
+                  ><input id="blog-insert-url" type="url" placeholder="https://…"
+                /></label>
+                <div class="actions">
+                  <button type="button" id="blog-insert-confirm">Insert link</button
+                  ><button type="button" id="blog-insert-cancel">Cancel</button>
+                </div>
+                <div id="blog-upload-controls" hidden>
+                  <label
+                    >Or upload an image<input
+                      id="blog-image-file"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp" /></label
+                  ><button type="button" id="blog-image-upload">
+                    Upload and insert
+                  </button>
+                </div>
+              </div>
+            </div>
+            <label data-field="body" class="blog-body-field"
+              >Post<textarea
+                name="body"
+                rows="16"
+                placeholder="Write your post in Markdown. Use the toolbar above for headings, callouts, tables, code blocks, and images."
+              ></textarea>
+              <small
+                >Supports # headings, **bold**, *italic*, ==highlight==, ~~strike~~, &gt; quotes, &gt; [!TIP] callouts, tables, checklists, ```lang code blocks, [links](https://…), and ![caption](https://…).</small
+              >
+            </label>
+            <label data-field="image_url"
+              >Image URL<input name="image_url" type="url" placeholder="https://…"
+            /></label>
+            <label data-field="image_file"
+              >Or upload an image<input
+                name="image_file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+            /></label>
+            <label class="check"
+              ><input name="is_visible" type="checkbox" /><span
+                id="visibility-label"
+                >Visible on portfolio</span
+              ></label
+            >
+            <details id="post-preview" hidden>
+              <summary>Preview post</summary>
+              <article id="preview-content" class="blog-content"></article>
+            </details>
+            <p id="editor-status" role="status"></p>
+          </div>
+          <aside id="blog-live-pane" class="blog-live-pane" hidden aria-label="Live post preview">
+            <div class="blog-live-header">
+              <strong>Live article preview</strong>
+              <span id="blog-live-meta" class="blog-live-meta">Draft</span>
+            </div>
+            <div class="blog-live-scroll">
+              <article class="blog-live-article">
+                <header class="blog-live-head">
+                  <h3 id="blog-live-title">Untitled post</h3>
+                  <p id="blog-live-excerpt" class="blog-live-excerpt" hidden></p>
+                </header>
+                <div id="blog-live-body" class="blog-content"></div>
+              </article>
+            </div>
+          </aside>
         </div>
       </form>
     </dialog>
